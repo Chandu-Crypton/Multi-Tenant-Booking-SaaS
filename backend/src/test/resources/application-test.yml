@@ -1,0 +1,22 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        connection.provider_disables_autocommit: true
+        jdbc.time_zone: UTC
+        show_sql: false
+
+app:
+  security:
+    jwt-secret: dGVzdC1zZWNyZXQta2V5LWZvci1qdW5pdC1pbnRlZ3JhdGlvbi10ZXN0cy0xMjM0NTY3ODkwMTIzNDU2Nzg5MA==
+    access-token-expiration-seconds: 900
+    refresh-token-expiration-seconds: 604800
+    platform-admin-api-key: test-platform-admin-key
+    cookie-secure: false
+    cors-allowed-origin-patterns: http://localhost:*,http://*.localhost:*
+  scheduler:
+    # Disable automatic firing during tests; invoke job explicitly in tests
+    booking-completion-interval-ms: 86400000

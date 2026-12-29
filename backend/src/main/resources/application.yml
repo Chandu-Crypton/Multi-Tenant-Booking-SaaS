@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: multi-tenant-booking-backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/booking_saas}
+    username: ${SPRING_DATASOURCE_USERNAME:booking_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:booking_app_secret_change_me}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      auto-commit: false
+      pool-name: booking-hikari-pool
+      connection-timeout: 10000
+
+  flyway:
+    enabled: true
+    url: ${SPRING_FLYWAY_URL:jdbc:postgresql://localhost:5432/booking_saas}
+    user: ${SPRING_FLYWAY_USER:booking_owner}
+    password: ${SPRING_FLYWAY_PASSWORD:booking_owner_secret_change_me}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        connection.provider_disables_autocommit: true
+        jdbc.time_zone: UTC
+        format_sql: false
+        order_inserts: true
+        order_updates: true
+
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 3000ms
+
+server:
+  port: ${BACKEND_PORT:8080}
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:bXVsdGktdGVuYW50LWJvb2tpbmctc2Fhcy1kZXYtand0LXNlY3JldC1rZXktY2hhbmdlLW1lLTEyMzQ1Njc4OTA=}
+    access-token-expiration-seconds: ${JWT_ACCESS_EXPIRATION_SECONDS:900}
+    refresh-token-expiration-seconds: ${JWT_REFRESH_EXPIRATION_SECONDS:604800}
+    platform-admin-api-key: ${PLATFORM_ADMIN_API_KEY:dev-platform-admin-key-change-me}
+    cookie-secure: ${COOKIE_SECURE:false}
+    cors-allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:3000,http://*.localhost:3000,http://localhost,http://*.localhost}
+  scheduler:
+    booking-completion-interval-ms: ${BOOKING_SCHEDULER_INTERVAL_MS:60000}
+  tenancy:
+    root-domains: localhost,booking.local,booking.example.com
