@@ -196,8 +196,17 @@ public class TenantResolutionFilter extends OncePerRequestFilter {
             }
         }
 
-        // Generic fallback: foo.example.com -> foo (3+ labels)
+        // Platform hosting domains (e.g. my-app.onrender.com) have 3 labels for the app itself;
+        // only treat as a tenant subdomain if there are 4+ labels (e.g. acme.my-app.onrender.com).
         String[] parts = host.split("\\.");
+        if (host.endsWith(".onrender.com") || host.endsWith(".vercel.app") || host.endsWith(".up.railway.app")) {
+            if (parts.length >= 4 && !parts[0].equals("www") && !parts[0].equals("api")) {
+                return parts[0];
+            }
+            return null;
+        }
+
+        // Generic fallback: foo.example.com -> foo (3+ labels)
         if (parts.length >= 3 && !parts[0].equals("www") && !parts[0].equals("api")) {
             return parts[0];
         }
